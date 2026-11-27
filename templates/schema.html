@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t.schema_page }} | MKIS{% endblock %}
+{% block page_heading %}{{ t.schema_page }}{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <div class="eyebrow">DATABASE ARCHITECTURE</div>
+        <h1>{{ t.structure }}</h1>
+        <p>{{ t.structure_description }}</p>
+    </div>
+
+    <div class="schema-badge">
+        <span class="badge-dot"></span>
+        {{ schema_name }}
+    </div>
+</div>
+
+
+<div class="schema-summary">
+    <div class="schema-summary-number">{{ schema|length }}</div>
+
+    <div>
+        <strong>{{ t.database_tables }}</strong>
+        <p>{{ t.tables_discovered }} {{ schema_name }}</p>
+    </div>
+</div>
+
+
+<div class="schema-grid">
+
+    {% for table_name, columns in schema.items() %}
+
+    <article class="schema-card">
+
+        <div class="schema-card-header">
+
+            <div class="database-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <path d="M3 10h18M9 10v10"/>
+                </svg>
+            </div>
+
+            <div class="schema-card-title">
+                <h3>{{ table_name }}</h3>
+                <span>{{ columns|length }} {{ t.columns }}</span>
+            </div>
+
+            <span class="schema-card-number">
+                {{ "%02d"|format(loop.index) }}
+            </span>
+
+        </div>
+
+
+        <div class="column-list">
+
+            {% for column in columns %}
+
+            <div class="column-row">
+
+                <div class="column-info">
+                    <span class="column-name">{{ column.column_name }}</span>
+                    <span class="column-type">{{ column.data_type }}</span>
+                </div>
+
+                <div class="key-tags">
+
+                    {% if column.is_primary_key %}
+                    <span class="key-tag primary-key">PK</span>
+                    {% endif %}
+
+                    {% if column.is_foreign_key %}
+                    <span class="key-tag foreign-key">FK</span>
+                    {% endif %}
+
+                    {% if column.is_nullable == 'NO' %}
+                    <span class="key-tag required-key">NN</span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% if column.is_foreign_key %}
+            <div class="foreign-reference">
+                <span>↳</span>
+                {{ column.foreign_table_name }}.{{ column.foreign_column_name }}
+            </div>
+            {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        <a href="{{ url_for('table', table_name=table_name) }}"
+           class="schema-table-link">
+            {{ t.browse_table }}
+            <span>↗</span>
+        </a>
+
+    </article>
+
+    {% else %}
+
+    <div class="empty-state">{{ t.no_schema }}</div>
+
+    {% endfor %}
+
+</div>
+
+
+<div class="key-legend">
+
+    <span>
+        <b class="key-tag primary-key">PK</b>
+        {{ t.primary_key }}
+    </span>
+
+    <span>
+        <b class="key-tag foreign-key">FK</b>
+        {{ t.foreign_key }}
+    </span>
+
+    <span>
+        <b class="key-tag required-key">NN</b>
+        {{ t.not_nullable }}
+    </span>
+
+</div>
+
+{% endblock %}

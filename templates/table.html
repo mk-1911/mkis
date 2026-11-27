@@ -1,0 +1,171 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ table_name }} | MKIS{% endblock %}
+{% block page_heading %}{{ t.table_browser }}{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="{{ url_for('main') }}">{{ t.main_page }}</a>
+    <span>/</span>
+    <span>{{ table_name }}</span>
+</div>
+
+
+<div class="page-intro">
+
+    <div>
+        <div class="eyebrow">TABLE EXPLORER</div>
+        <h1>{{ table_name }}</h1>
+        <p>{{ t.search_description }}</p>
+    </div>
+
+    <span class="readonly-badge">{{ t.read_only }}</span>
+
+</div>
+
+
+<div class="table-stats">
+
+    <div>
+        <strong>{{ "{:,}".format(data.total) }}</strong>
+        <span>{{ t.total_records_label }}</span>
+    </div>
+
+    <div>
+        <strong>{{ data.columns|length }}</strong>
+        <span>{{ t.columns }}</span>
+    </div>
+
+    <div>
+        <strong>{{ data.page }} / {{ data.pages }}</strong>
+        <span>{{ t.current_page }}</span>
+    </div>
+
+</div>
+
+
+<div class="section-heading">
+    <div>
+        <h2>{{ t.search_records }}</h2>
+        <p>{{ t.search_description }}</p>
+    </div>
+</div>
+
+
+<form method="GET" class="search-form">
+
+    <div class="search-input-wrapper">
+        <span class="search-icon">⌕</span>
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search }}"
+            placeholder="{{ t.search_placeholder }}"
+        >
+    </div>
+
+    <button type="submit" class="primary-button">
+        {{ t.search }}
+    </button>
+
+    {% if search %}
+    <a href="{{ url_for('table', table_name=table_name) }}"
+       class="secondary-button">
+        {{ t.clear }}
+    </a>
+    {% endif %}
+
+</form>
+
+
+<div class="result-panel">
+
+    <div class="result-toolbar">
+        <strong>{{ table_name }}</strong>
+        <span>{{ data.rows|length }} {{ t.records_shown }}</span>
+    </div>
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+                <tr>
+                    {% for column in data.columns %}
+                    <th>
+                        {{ column.column_name }}
+                        <small>{{ column.data_type }}</small>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in data.rows %}
+
+                <tr>
+                    {% for column in data.columns %}
+
+                    <td dir="auto">
+                        {% set value = row[column.column_name] %}
+
+                        {% if value is none %}
+                            <span class="null-value">{{ t.null }}</span>
+                        {% else %}
+                            {{ value }}
+                        {% endif %}
+                    </td>
+
+                    {% endfor %}
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="{{ data.columns|length }}">
+                        <div class="empty-state">
+                            {{ t.no_matching_records }}
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<div class="pagination">
+
+    {% if data.page > 1 %}
+    <a class="secondary-button"
+       href="{{ url_for('table', table_name=table_name, page=data.page - 1, search=search) }}">
+        ← {{ t.previous }}
+    </a>
+    {% else %}
+    <span></span>
+    {% endif %}
+
+    <span>
+        {{ t.page }} {{ data.page }} {{ t.of }} {{ data.pages }}
+    </span>
+
+    {% if data.page < data.pages %}
+    <a class="secondary-button"
+       href="{{ url_for('table', table_name=table_name, page=data.page + 1, search=search) }}">
+        {{ t.next }} →
+    </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

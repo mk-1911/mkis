@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ direction }}" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}MKIS | Privé{% endblock %}</title>
+
+    <!-- Favicon: MKIS logo -->
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ url_for('static', filename='images/mkis-logo.svg') }}"
+    >
+
+    <meta name="theme-color" content="#101D35">
+    <meta name="description" content="MKIS - Marketing Intelligence System">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main stylesheet -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <!-- Application JavaScript -->
+    <script
+        src="{{ url_for('static', filename='js/app.js') }}"
+        defer
+    ></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- BRAND -->
+        <a href="{{ url_for('main') }}" class="brand">
+
+            <div class="brand-mark">
+                <svg viewBox="0 0 64 64" role="img" aria-label="MKIS">
+                    <path
+                        d="M10 46 L10 18 L24 32 L38 18 L38 46"
+                        fill="none"
+                        stroke="#72C8F5"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+
+                    <path
+                        d="M44 18 L44 46 M44 32 L55 20 M44 32 L56 46"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+
+                    <circle
+                        cx="52"
+                        cy="11"
+                        r="4"
+                        fill="#55D6BE"
+                    />
+                </svg>
+            </div>
+
+            <div class="brand-copy">
+                <div class="brand-name">MKIS</div>
+                <div class="brand-subtitle">
+                    {{ t.brand_subtitle }}
+                </div>
+            </div>
+
+        </a>
+
+        <!-- NAVIGATION LABEL -->
+        <div class="sidebar-section-label">
+            {{ t.workspace }}
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-navigation">
+
+            <!-- MAIN PAGE -->
+            <a
+                href="{{ url_for('main') }}"
+                class="nav-link {% if request.endpoint in ['main', 'run_script'] %}active{% endif %}"
+            >
+
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </span>
+
+                <span>{{ t.main_page }}</span>
+
+                <span class="nav-indicator"></span>
+
+            </a>
+
+            <!-- SCHEMA PAGE -->
+            <a
+                href="{{ url_for('schema') }}"
+                class="nav-link {% if request.endpoint == 'schema' %}active{% endif %}"
+            >
+
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                        <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>
+                        <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+                    </svg>
+                </span>
+
+                <span>{{ t.schema_page }}</span>
+
+                <span class="nav-indicator"></span>
+
+            </a>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <div class="connection-card">
+
+                <span class="connection-light"></span>
+
+                <div>
+                    <strong>{{ t.connected }}</strong>
+                    <small>{{ schema_name }}</small>
+                </div>
+
+                <span class="connection-check">✓</span>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <span>MKIS</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <div class="topbar-eyebrow">
+                    PRIVÉ / MKIS
+                </div>
+
+                <div class="topbar-heading">
+                    {% block page_heading %}
+                        {{ t.overview }}
+                    {% endblock %}
+                </div>
+
+            </div>
+
+
+            <!-- TOPBAR ACTIONS -->
+            <div class="topbar-actions">
+
+                <!-- LANGUAGE TOGGLE -->
+                <a
+                    class="language-toggle"
+                    href="{{ url_for('set_language', language='ar' if lang == 'en' else 'en') }}"
+                    aria-label="{{ t.language }}"
+                    title="{{ t.language }}"
+                >
+
+                    {% if lang == 'en' %}
+                        <span class="language-current">EN</span>
+                        <span class="language-divider"></span>
+                        <span class="language-other">ع</span>
+                    {% else %}
+                        <span class="language-current">ع</span>
+                        <span class="language-divider"></span>
+                        <span class="language-other">EN</span>
+                    {% endif %}
+
+                </a>
+
+
+                <!-- THEME TOGGLE -->
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    data-light-label="{{ t.light_mode }}"
+                    data-dark-label="{{ t.dark_mode }}"
+                    aria-label="{{ t.light_mode }}"
+                >
+
+                    <span class="theme-icon" id="themeIcon">☀</span>
+
+                    <span id="themeLabel">
+                        {{ t.light_mode }}
+                    </span>
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert {{ category }}">
+                            {{ t.get(message, message) }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- INDIVIDUAL PAGE CONTENT -->
+            {% block content %}{% endblock %}
+
+
+            <!-- FOOTER -->
+            <footer class="page-footer">
+
+                <span>{{ t.footer }}</span>
+
+                <span>MKIS © 2026</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
